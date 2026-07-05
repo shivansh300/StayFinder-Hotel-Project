@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f7fbf9" />
+    <meta
+      name="description"
+      content="StayFinder is a responsive hotel discovery app powered by the Demo Hotels API."
+    />
+    <title>StayFinder | Hotel Search</title>
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="icons/icon-192.png" />
+    <link rel="stylesheet" href="src/styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="/" aria-label="StayFinder home">
+          <span class="brand-mark" aria-hidden="true">S</span>
+          <span>
+            <strong>StayFinder</strong>
+            <small>Hotels across India</small>
+          </span>
+        </a>
+
+        <nav class="topbar-actions" aria-label="Quick navigation">
+          <a href="#results">Hotels</a>
+          <a href="#saved">Saved</a>
+        </nav>
+      </header>
+
+      <main>
+        <section class="search-band" aria-labelledby="searchTitle">
+          <div class="search-copy">
+            <p class="eyebrow">Live hotel availability</p>
+            <h1 id="searchTitle">Find a stay that fits your budget and mood.</h1>
+          </div>
+
+          <form class="search-form" id="hotelSearchForm">
+            <label class="field search-field" for="searchInput">
+              <span>Search</span>
+              <input
+                id="searchInput"
+                name="search"
+                type="search"
+                autocomplete="off"
+                placeholder="Hotel name or city"
+              />
+            </label>
+
+            <label class="field" for="locationSelect">
+              <span>City</span>
+              <select id="locationSelect" name="location"></select>
+            </label>
+
+            <label class="field" for="sortSelect">
+              <span>Sort</span>
+              <select id="sortSelect" name="order_by">
+                <option value="-rating">Top rated</option>
+                <option value="price">Lowest price</option>
+                <option value="-price">Highest price</option>
+                <option value="name">Name A-Z</option>
+                <option value="location">City A-Z</option>
+              </select>
+            </label>
+
+            <fieldset class="price-fields">
+              <legend>Nightly price</legend>
+              <label for="minPriceInput">
+                <span>Min</span>
+                <input id="minPriceInput" name="min_price" type="number" min="0" placeholder="1000" />
+              </label>
+              <label for="maxPriceInput">
+                <span>Max</span>
+                <input id="maxPriceInput" name="max_price" type="number" min="0" placeholder="10000" />
+              </label>
+            </fieldset>
+
+            <label class="field rating-field" for="ratingInput">
+              <span>Minimum rating <output id="ratingValue">Any</output></span>
+              <input id="ratingInput" name="min_rating" type="range" min="0" max="5" step="0.1" value="0" />
+            </label>
+
+            <label class="field" for="limitSelect">
+              <span>Page size</span>
+              <select id="limitSelect" name="limit">
+                <option value="9">9</option>
+                <option value="12" selected>12</option>
+                <option value="18">18</option>
+                <option value="24">24</option>
+              </select>
+            </label>
+
+            <div class="form-actions">
+              <button class="button primary" type="submit">Search</button>
+              <button class="button ghost" id="resetFilters" type="button">Reset</button>
+            </div>
+          </form>
+
+          <div class="city-strip" id="cityStrip" aria-label="Popular cities"></div>
+        </section>
+
+        <section class="status-band" aria-live="polite">
+          <div>
+            <strong id="resultCount">Loading hotels</strong>
+            <span id="resultMeta">Connecting to the API</span>
+          </div>
+          <div class="status-actions">
+            <button class="button compact" id="refreshHotels" type="button">Refresh</button>
+          </div>
+        </section>
+
+        <section class="content-grid" id="results">
+          <aside class="saved-panel" id="saved" aria-labelledby="savedTitle">
+            <div class="panel-heading">
+              <div>
+                <p class="eyebrow">Shortlist</p>
+                <h2 id="savedTitle">Saved stays</h2>
+              </div>
+              <button class="icon-button" id="clearSaved" type="button" aria-label="Clear saved hotels" title="Clear saved">
+                <span aria-hidden="true">x</span>
+              </button>
+            </div>
+            <div class="saved-list" id="savedList"></div>
+          </aside>
+
+          <section class="results-panel" aria-label="Hotel results">
+            <div class="hotel-grid" id="hotelGrid"></div>
+            <div class="empty-state" id="emptyState" hidden>
+              <strong>No hotels found</strong>
+              <span>Try a wider price range or choose another city.</span>
+            </div>
+            <nav class="pagination" aria-label="Hotel pages">
+              <button class="button compact" id="previousPage" type="button">Previous</button>
+              <span id="pageStatus">Page 1</span>
+              <button class="button compact" id="nextPage" type="button">Next</button>
+            </nav>
+          </section>
+        </section>
+      </main>
+    </div>
+
+    <dialog class="hotel-dialog" id="hotelDialog">
+      <div class="dialog-frame">
+        <button class="icon-button close-dialog" id="closeDialog" type="button" aria-label="Close details" title="Close">
+          <span aria-hidden="true">x</span>
+        </button>
+        <div id="dialogContent"></div>
+      </div>
+    </dialog>
+
+    <template id="hotelCardTemplate">
+      <article class="hotel-card">
+        <div class="hotel-media">
+          <img alt="" loading="lazy" />
+          <button class="save-button" type="button" aria-label="Save hotel" title="Save hotel">
+            <span aria-hidden="true">+</span>
+          </button>
+        </div>
+        <div class="hotel-body">
+          <div class="hotel-heading">
+            <div>
+              <p class="hotel-location"></p>
+              <h3></h3>
+            </div>
+            <span class="rating-pill"></span>
+          </div>
+          <p class="hotel-description"></p>
+          <div class="hotel-footer">
+            <strong class="price"></strong>
+            <button class="button compact details-button" type="button">View details</button>
+          </div>
+        </div>
+      </article>
+    </template>
+
+    <template id="skeletonTemplate">
+      <article class="hotel-card skeleton-card" aria-hidden="true">
+        <div class="hotel-media"></div>
+        <div class="hotel-body">
+          <span></span>
+          <span></span>
+          <span></span>
+          <span></span>
+        </div>
+      </article>
+    </template>
+
+    <script type="module" src="src/main.js"></script>
+  </body>
+</html>

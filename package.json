@@ -1,0 +1,17 @@
+{
+  "name": "stayfinder-hotels",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Responsive hotel discovery app built with the Demo Hotels API.",
+  "scripts": {
+    "start": "node dev-server.js",
+    "serve": "node dev-server.js"
+  },
+  "keywords": [
+    "hotels",
+    "frontend",
+    "api"
+  ],
+  "author": "",
+  "license": "MIT"
+}
